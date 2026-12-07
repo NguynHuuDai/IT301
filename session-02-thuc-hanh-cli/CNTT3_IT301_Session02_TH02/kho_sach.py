@@ -1,3 +1,4 @@
+
 """Nghiệp vụ kho sách của nhà sách Fahasa chi nhánh Nguyễn Huệ.
 
 Mỗi đầu sách là một list: [mã sách, tên sách, số cuốn tồn, giá bán (đồng)].
@@ -37,33 +38,97 @@ def parse_positive(text, message):
 
 def stock_summary(books):
     """Trả về bộ (số đầu sách, tổng số cuốn tồn, tổng giá trị tồn = tổng số cuốn × giá của từng đầu sách)."""
-    raise NotImplementedError
+    total_books = len(books)
+    total_qty = 0
+    total_value = 0
+
+    for book in books:
+        total_qty += book[2]
+        total_value += book[2] * book[3]
+
+    return total_books, total_qty, total_value
 
 
 def find_book(books, code):
     """Đầu sách có mã code (không phân biệt hoa thường, bỏ khoảng trắng hai đầu) hoặc None."""
-    raise NotImplementedError
+    code = code.strip().upper()
+
+    for book in books:
+        if book[0].strip().upper() == code:
+            return book
+
+    return None
 
 
 def add_stock(book, qty_text):
     """Cộng thêm số cuốn vào đầu sách đã có, trả về số tồn mới.
     Số lượng sai báo ValueError("Số lượng phải là số nguyên dương")."""
-    raise NotImplementedError
+    qty = parse_positive(qty_text, "Số lượng phải là số nguyên dương")
+    book[2] += qty
+    return book[2]
 
 
 def add_book(books, code, title, price_text, qty_text):
     """Thêm đầu sách mới vào cuối kho, trả về đầu sách mới. Lỗi (kho giữ nguyên):
     "Mã sách không được để trống", "Mã sách <MÃ> đã có trong kho", "Tên sách không được để trống",
     "Giá bán phải là số nguyên dương", "Số lượng phải là số nguyên dương"."""
-    raise NotImplementedError
+    code = code.strip().upper()
+    title = title.strip()
+
+    if not code:
+        raise ValueError("Mã sách không được để trống")
+
+    if find_book(books, code) is not None:
+        raise ValueError(f"Mã sách {code} đã có trong kho")
+
+    if not title:
+        raise ValueError("Tên sách không được để trống")
+
+    price = parse_positive(price_text, "Giá bán phải là số nguyên dương")
+    qty = parse_positive(qty_text, "Số lượng phải là số nguyên dương")
+
+    book = [code, title, qty, price]
+    books.append(book)
+
+    return book
 
 
 def sell_book(books, code, qty_text):
     """Bán qty cuốn, trả về đầu sách sau khi bán. Lỗi (kho giữ nguyên): "Mã sách <MÃ> không có trong kho",
     "Số lượng phải là số nguyên dương", "Không đủ sách: còn <n> cuốn"."""
-    raise NotImplementedError
+    code = code.strip().upper()
+    book = find_book(books, code)
+
+    if book is None:
+        raise ValueError(f"Mã sách {code} không có trong kho")
+
+    qty = parse_positive(qty_text, "Số lượng phải là số nguyên dương")
+
+    if qty > book[2]:
+        raise ValueError(f"Không đủ sách: còn {book[2]} cuốn")
+
+    book[2] -= qty
+    return book
 
 
 def top_stock(books, k):
     """List k đầu sách tồn nhiều nhất, nhiều trước; bằng nhau thì giữ thứ tự trong kho; không làm đổi thứ tự của books."""
-    raise NotImplementedError
+    result = []
+
+    if k <= 0:
+        return result
+
+    for book in books:
+        position = len(result)
+
+        for i in range(len(result)):
+            if book[2] > result[i][2]:
+                position = i
+                break
+
+        result.insert(position, book)
+
+        if len(result) > k:
+            result.pop()
+
+    return result
