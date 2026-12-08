@@ -4,9 +4,16 @@
 def months_to_goal(balance, goal, monthly):
     # Số tháng góp thêm monthly đồng mỗi tháng để số dư balance đạt ít nhất goal.
     # Đã đủ thì 0 tháng. monthly không dương thì không bao giờ đạt: trả về None.
-    if balance == goal:
+    if balance >= goal:
         return 0
-    months_to_goal(balance + monthly, goal, monthly) + 1
+    if monthly <= 0:
+        return None
+
+    months = 0
+    while balance < goal:
+        balance += monthly
+        months += 1
+    return months
 
 
 if __name__ == "__main__":
