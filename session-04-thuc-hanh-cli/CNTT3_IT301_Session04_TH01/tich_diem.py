@@ -18,23 +18,41 @@ def money(amount):
 
 def total_points(bills):
     """Tổng điểm: mỗi hóa đơn được (số tiền // 10000) điểm. Đệ quy, không vòng lặp."""
-    raise NotImplementedError
+    if not bills:
+        return 0
+    return bills[0] // 10000 + total_points(bills[1:])
 
 
 def count_big(bills, threshold):
     """Số hóa đơn có số tiền >= threshold. Đệ quy, không vòng lặp."""
-    raise NotImplementedError
+    if not bills:
+        return 0
+    if bills[0] >= threshold:
+        return 1 + count_big(bills[1:], threshold)
+    return count_big(bills[1:], threshold)
 
 
 def largest(bills):
     """Hóa đơn lớn nhất; lịch sử rỗng trả None. Đệ quy, không vòng lặp, không dùng max()."""
-    raise NotImplementedError
+    if not bills:
+        return None
+    max_rest = largest(bills[1:])
+    if max_rest is None or bills[0] > max_rest:
+        return bills[0]
+    return max_rest
 
 
 def add_bill(bills, amount_text):
     """Thêm hóa đơn vào cuối lịch sử, trả về số tiền. Lỗi (lịch sử giữ nguyên):
     "Số tiền phải là số nguyên từ 1.000 đến 5.000.000"."""
-    raise NotImplementedError
+    try:
+        amount = int(str(amount_text).strip())
+    except ValueError:
+        raise ValueError("Số tiền phải là số nguyên từ 1.000 đến 5.000.000")
+    if not (1000 <= amount <= 5000000):
+        raise ValueError("Số tiền phải là số nguyên từ 1.000 đến 5.000.000")
+    bills.append(amount)
+    return amount
 
 
 def tier(points):
