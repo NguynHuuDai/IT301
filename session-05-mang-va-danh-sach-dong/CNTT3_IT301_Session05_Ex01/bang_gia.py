@@ -7,7 +7,7 @@ class FareTable:
         self._data = list(fares)
 
     def _check(self, i):
-        if i < 0 or i > self.size():
+        if i < 0 or i >= self.size():
             raise IndexError("Chỉ số ngoài phạm vi bảng giá")
 
     def get(self, i):
@@ -16,13 +16,13 @@ class FareTable:
 
     def set(self, i, value):
         self._check(i)
-        self._data.insert(i, value)
+        self._data[i] = value
 
     def size(self):
         return len(self._data)
 
     def last(self):
-        return self.get(self.size())
+        return self.get(self.size() - 1)
 
 
 if __name__ == "__main__":
