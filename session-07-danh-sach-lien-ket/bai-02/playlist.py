@@ -17,6 +17,9 @@ class Playlist:
         # Chèn bài "phát tiếp theo" vào đầu danh sách
         node = Node(code, self.head)
         self.head = node
+        if self.tail is None:
+            self.tail = node
+        self.size += 1
 
     def add_last(self, code):
         # Thêm bài vào cuối danh sách
@@ -26,6 +29,7 @@ class Playlist:
             self.tail = node
         else:
             self.tail.next = node
+            self.tail = node
         self.size += 1
 
     def to_text(self):

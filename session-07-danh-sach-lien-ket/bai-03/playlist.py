@@ -35,16 +35,31 @@ class Playlist:
 
     def remove_first(self):
         # Phát xong bài đầu: lấy bài đầu ra khỏi danh sách và trả về mã bài
+        if self.head is None:
+            raise IndexError("danh sách phát đang trống")
         code = self.head.value
         self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+        self.size -= 1
         return code
 
     def remove(self, code):
         # Người nghe bỏ một bài: xóa bài có mã code, trả True nếu xóa được
+        if self.head is None:
+            return False
+        if self.head.value == code:
+            self.head = self.head.next
+            if self.head is None:
+                self.tail = None
+            self.size -= 1
+            return True
         prev = self.head
         while prev.next is not None:
             if prev.next.value == code:
                 prev.next = prev.next.next
+                if prev.next is None:
+                    self.tail = prev
                 self.size -= 1
                 return True
             prev = prev.next
@@ -68,4 +83,7 @@ if __name__ == "__main__":
     print("Số bài còn lại:", playlist.size)
     print("Bài cuối danh sách:", playlist.tail)
     # Danh sách đã hết bài nhưng ứng dụng vẫn gọi phát tiếp
-    playlist.remove_first()
+    try:
+        playlist.remove_first()
+    except IndexError as e:
+        print("Không phát được:", e)

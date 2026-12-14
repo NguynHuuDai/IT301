@@ -22,13 +22,20 @@ class History:
             self.tail = node
         else:
             self.tail.next = node
+            node.prev = self.tail
             self.tail = node
         self.size += 1
 
     def remove_first(self):
         # Bỏ bài nghe cũ nhất, trả về mã bài
+        if self.head is None:
+            raise IndexError("lịch sử nghe đang trống")
         code = self.head.value
         self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+        else:
+            self.head.prev = None
         self.size -= 1
         return code
 
