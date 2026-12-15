@@ -31,23 +31,59 @@ class ContinueList:
 
     def add_first(self, value):
         """Thêm value vào đầu (trước head); danh sách rỗng thì node mới cũng là tail."""
-        raise NotImplementedError
+        new_node = Node(value, self.head)
+        self.head = new_node
+        if self.tail is None:
+            self.tail = new_node
 
     def add_last(self, value):
         """Thêm value vào cuối (sau tail)."""
-        raise NotImplementedError
+        new_node = Node(value)
+        if self.head is None:
+            self.head = new_node
+            self.tail = new_node
+        else:
+            self.tail.next = new_node
+            self.tail = new_node
 
     def count(self):
         """Số node, đếm bằng cách duyệt từ head."""
-        raise NotImplementedError
+        total = 0
+        current = self.head
+        while current is not None:
+            total += 1
+            current = current.next
+        return total
 
     def find(self, value):
         """Vị trí (đếm từ 0) của node đầu tiên có giá trị value, không có trả None."""
-        raise NotImplementedError
+        index = 0
+        current = self.head
+        while current is not None:
+            if current.value == value:
+                return index
+            index += 1
+            current = current.next
+        return None
 
     def remove(self, value):
         """Xóa node đầu tiên có giá trị value, trả True; không có trả False. Giữ đúng head, tail ở mọi trường hợp."""
-        raise NotImplementedError
+        prev = None
+        current = self.head
+        while current is not None:
+            if current.value == value:
+                if prev is None:
+                    self.head = current.next
+                    if self.head is None:
+                        self.tail = None
+                else:
+                    prev.next = current.next
+                    if current is self.tail:
+                        self.tail = prev
+                return True
+            prev = current
+            current = current.next
+        return False
 
 
 def make_list():
@@ -60,20 +96,37 @@ def make_list():
 
 def check_title(text):
     """Tên bỏ khoảng trắng hai đầu; rỗng hoặc dài hơn 40 ký tự báo ValueError("Tên chương trình phải có từ 1 đến 40 ký tự")."""
-    raise NotImplementedError
+    if not isinstance(text, str):
+        raise ValueError("Tên chương trình phải có từ 1 đến 40 ký tự")
+    title = text.strip()
+    if len(title) == 0 or len(title) > 40:
+        raise ValueError("Tên chương trình phải có từ 1 đến 40 ký tự")
+    return title
 
 
 def watch(shows, text):
     """Người dùng mở chương trình text: đưa lên đầu (đã có thì chuyển lên, không lặp). Vượt MAX_SHOWS thì bỏ chương trình ở tail.
     Trả về tên chương trình bị bỏ, hoặc None."""
-    raise NotImplementedError
+    title = check_title(text)
+    shows.remove(title)
+    shows.add_first(title)
+    if shows.count() > MAX_SHOWS:
+        dropped = shows.tail.value
+        shows.remove(dropped)
+        return dropped
+    return None
 
 
 def finish(shows, text):
     """Xem xong: xóa chương trình text, trả về tên; không có báo ValueError("Không có <tên> trong danh sách xem tiếp")."""
-    raise NotImplementedError
+    title = check_title(text)
+    if not shows.remove(title):
+        raise ValueError(f"Không có {title} trong danh sách xem tiếp")
+    return title
 
 
 def next_show(shows):
     """Chương trình ở head, danh sách rỗng trả None."""
-    raise NotImplementedError
+    if shows.head is None:
+        return None
+    return shows.head.value

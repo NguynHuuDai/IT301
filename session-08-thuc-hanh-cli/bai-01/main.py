@@ -1,5 +1,5 @@
 """Chương trình menu dòng lệnh hàng chờ bưu cục Viettel Post. Chạy: python main.py"""
-from hang_cho import make_line, take_ticket, call_next, position, leave
+from hang_cho import make_line, take_ticket, call_next, position, leave, normalize
 
 
 def show_menu():
@@ -16,7 +16,39 @@ def show_menu():
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-6; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    line = make_line()
+    while True:
+        show_menu()
+        choice = input("Chọn chức năng (1-6): ").strip()
+        try:
+            if choice == "1":
+                print(line.to_text())
+                print(f"Đang chờ: {line.count()} khách")
+            elif choice == "2":
+                ticket = take_ticket(line)
+                print(f"Đã cấp số {ticket}. Phía trước có {line.count() - 1} khách.")
+            elif choice == "3":
+                try:
+                    ticket = call_next(line)
+                    print(f"Mời khách số {ticket} đến quầy.")
+                except IndexError:
+                    print("Không còn khách trong hàng chờ.")
+            elif choice == "4":
+                text = input("Nhập số thứ tự cần tra: ")
+                ticket = normalize(text)
+                pos = position(line, text)
+                print(f"{ticket} đang ở vị trí {pos}, còn {pos - 1} khách phía trước.")
+            elif choice == "5":
+                text = input("Nhập số thứ tự khách bỏ về: ")
+                ticket = leave(line, text)
+                print(f"Khách số {ticket} đã rời hàng chờ.")
+            elif choice == "6":
+                print("Bưu cục đóng cửa. Hẹn gặp lại!")
+                break
+            else:
+                print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 6.")
+        except ValueError as err:
+            print(f"Lỗi: {err}")
 
 
 if __name__ == "__main__":
