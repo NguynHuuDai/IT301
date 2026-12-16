@@ -12,10 +12,12 @@ class BoxStack:
     def pop(self):
         if self.is_empty():
             raise IndexError("ngăn xếp rỗng")
-        return self._items.pop(0)
+        return self._items.pop()
 
     def peek(self):
-        return self._items[0]
+        if self.is_empty():
+            raise IndexError("ngăn xếp rỗng")
+        return self._items[-1]
 
     def is_empty(self):
         return len(self._items) == 0
